@@ -113,6 +113,17 @@ grep -rn '"role".*"system"\|role.*system'
 grep -rn '"description"' --include="*.json" --include="*.yaml" --include="*.yml"
 ```
 
+**Assembled-form check (when available)**: Templates and call sites show
+the parts of a dynamically constructed prompt, not the whole. When a
+rendered example is available — request logs, test fixtures, a dry run of
+the assembly code — include one or two assembled prompts among the
+artifacts under review: duplication across system, tool-description, and
+injected blocks, volatile values (dates, IDs, repo state) baked into
+otherwise static text, and contradictions between blocks only show up in
+the assembled result (checklist Category 5). If no assembled example can
+be produced, record that under **Open questions** in the report instead of
+reviewing the parts as if they were the whole.
+
 ## Review Process
 
 ### Pre-Evaluation Gate
@@ -150,6 +161,12 @@ Produce findings in the finding format below, ordered by severity.
 - Some verbosity is deliberate: safety constraints and repeated critical
   constraints are legitimate (checklist Categories 1 and 6) — never flag
   them as waste.
+- Before flagging command-and-emphasis text (DO NOT, You must, IMPORTANT,
+  all caps), apply the earn test from checklist Category 6: the instruction
+  stays if it conveys what the model cannot infer or fixes a quirk the repo
+  documents as observed. If it fails the test, the finding is "rewrite into
+  a plain description", not "delete" — and Category 1 safety constraints
+  are outside the test's reach entirely.
 - Don't invent hypothetical problems. If an instruction matters, explain
   the realistic output it degrades, not a theoretical one.
 - If you're uncertain whether a prompt actually causes a problem, say

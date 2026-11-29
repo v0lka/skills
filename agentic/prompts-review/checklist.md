@@ -51,6 +51,14 @@ These items check whether the prompt reliably produces the intended behavior.
 - [ ] **No conflicting instructions**: Review the full prompt for instructions
       that contradict each other. Models exposed to contradictions produce
       inconsistent behavior. This is the highest-priority correctness issue.
+      Also check instructions against the request types the prompt is meant to
+      serve: models rank system instructions above user messages, so an
+      absolute rule in the system prompt silently overrides the user's
+      request. "Never ask clarifying questions" in a prompt for ambiguous
+      work, or "never modify X" in a prompt whose use cases include modifying
+      X, blocks the prompt's own scenarios. Flag absolute rules that collide
+      with the intended use; a scoped rule ("only when Y") usually just needs
+      its scope made explicit.
 - [ ] **Instructions are testable**: Can you verify that the model follows each
       instruction? If an instruction is so vague that no one could tell whether
       it was followed, it adds no value and may confuse the model.
@@ -63,7 +71,11 @@ These items check whether the prompt reliably produces the intended behavior.
       agent from taking unintended actions.
 - [ ] **Appropriate autonomy level**: Instructions match the desired autonomy.
       High-autonomy tasks use principles; low-autonomy tasks use prescriptive
-      steps. The wrong level causes either rigidity or unpredictability.
+      steps. The wrong level causes either rigidity or unpredictability. For
+      open-ended work (research, analysis, investigation) a step-by-step
+      checklist narrows attention: the model optimizes the listed items and
+      deprioritizes everything else. State the goal, constraints, and evidence
+      requirements instead; save checklists for mechanical execution steps.
 - [ ] **No stale logic**: Dynamic prompt construction does not include
       conditions that are always true or always false at runtime, wasting
       tokens on dead branches.
@@ -135,6 +147,13 @@ Is the prompt organized for effective processing?
 - [ ] **Minimal dynamic injection**: Dynamically injected content (dates, user
       metadata, state) is kept as small as possible. Verbose dynamic sections
       bloat every single LLM call.
+- [ ] **Assembled form reviewed** (when a rendered example is available): For
+      dynamically constructed prompts, read one or two assembled prompts —
+      from logs, fixtures, or a dry run — not just the templates. Duplication
+      between system, tool, and injected blocks, volatile values baked into
+      static text, and contradictions between assembled blocks only show up
+      in the rendered result. If no assembled example can be produced, record
+      this under "Open questions" in the report.
 
 ---
 
@@ -155,12 +174,31 @@ categories.
       **However**, if the context *activates* relevant model knowledge (e.g.,
       "prefer explicit error handling over panic in Go"), keep it. Context
       directs the model's attention to the right subset of its knowledge.
+      For command-and-emphasis text (DO NOT, You must, IMPORTANT, all caps),
+      apply the earn test: the instruction earns its place if (a) it conveys
+      what the model cannot infer — the product, the environment, the user's
+      processes — or (b) it fixes a quirk the repo documents as observed in
+      transcripts. Otherwise it is a candidate for rewriting into a plain
+      description of the desired behavior — a rewrite finding, not a deletion.
+      Guards against habits the current model has never shown (legacy-model
+      rules) fall under the same test. This test never overrides Category 1
+      safety constraints or deliberate repetition of critical constraints —
+      both stay regardless of the test's outcome.
 - [ ] **Focused context**: The prompt carries no unrelated history, stale
       speculation, or "just in case" detail. Distinct from redundancy:
       redundancy repeats the same instruction; bloat carries irrelevant
       content.
 - [ ] **Concise phrasing**: Wordy constructions are shortened without losing
       meaning. E.g., "You should make sure to always" → "Always".
+- [ ] **No effort-economy instructions**: The prompt does not tell the model to
+      save tokens, be brief, or avoid being wasteful. Such instructions make
+      models timid: they take on less ambitious work, cut reasoning short, and
+      sometimes abandon tasks rather than exceed a budget nobody set. Token
+      efficiency is the harness's job — shorten the prompt itself — never the
+      model's. **Exception**: prompts whose deliverable is brevity
+      (summarization, compaction) may state a length budget for the output; a
+      budget on the deliverable differs from an instruction to conserve
+      effort.
 - [ ] **Minimal filler**: Phrases like "As an AI language model" or "It is
       important to remember that" add zero value and can be removed.
       **Exception**: Politeness markers ("please", "thank you") can affect
@@ -198,6 +236,12 @@ Applies when the prompt controls an agent with tools.
 - [ ] **Format matches prompt style**: The formatting style of the prompt
       itself matches the desired output formatting. A Markdown-heavy prompt
       will produce Markdown-heavy output.
+- [ ] **Terseness matches the task**: If the prompt demands an unusually terse
+      output ("answer in one line", "no explanations"), check what the task
+      needs: on reasoning-heavy work, forcing a terser format than the model
+      would naturally produce suppresses visible reasoning and degrades
+      results. Bound the deliverable's length instead of banning explanation,
+      or drop the demand if nothing consumes the savings.
 
 ---
 
@@ -205,9 +249,12 @@ Applies when the prompt controls an agent with tools.
 
 - [ ] **Action-oriented**: Descriptions start with a verb ("Search", "Fetch",
       "Send") rather than a noun ("A tool that searches...").
-- [ ] **Usage guidance included**: The description hints at when to use the
-      tool, not just what it does. E.g., "Fetch a web page. Use for reading
-      full articles from search results."
+- [ ] **Usage guidance included**: The description states when to use the tool
+      as a single trigger line, not just what it does. E.g., "Fetch a web
+      page. Use for reading full articles from search results." A multi-line
+      usage lecture — stylistic advice, workflow narration, repeated warnings
+      — is a finding: one conditional line steers tool selection, an essay
+      rides along on every request.
 - [ ] **Parameter descriptions present**: Every parameter has a short
       description. Missing descriptions force the model to guess from names.
 - [ ] **Constraints documented**: Limits, defaults, and edge cases are stated
@@ -233,3 +280,7 @@ that covers it.
 | Context bloat (irrelevant detail, unrelated history) | 6. Token Efficiency |
 | Ambiguous deliverable (plan vs. implement vs. analyze) | 7. Agent-Specific Patterns |
 | Unclear response format | 8. Output Format Control |
+| Model-economy instructions ("be concise", "save tokens") | 6. Token Efficiency |
+| Forced terser output on a reasoning-heavy task | 8. Output Format Control |
+| Absolute prohibition that blocks the prompt's own use cases | 2. Correctness |
+| Step-by-step checklist on an open-ended research task | 2. Correctness |

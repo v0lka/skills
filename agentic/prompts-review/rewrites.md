@@ -108,6 +108,26 @@ After:  "inspect src/auth and list duplication hotspots. propose a refactor
          missing. run the smallest relevant test command"
 ```
 
+### 9. Quantify vague magnitudes
+Fixes: vague magnitudes the model cannot verify against (Category 2).
+
+```
+Before: "generate many test cases for the parser"
+After:  "generate 20-100 test cases for the parser, covering each boundary
+         in the grammar below plus malformed input. when done, list the
+         cases you chose"
+```
+
+### 10. Turn reminders into constraints
+Fixes: reminders that state a hope instead of a checkable rule (Category 4).
+
+```
+Before: "remember to finish the implementations, don't leave anything half-done"
+After:  "no TODOs, no partial implementations: every listed case is handled
+         and every edited function compiles. the review checklist below is
+         the definition of finished"
+```
+
 ## Task-Type Calibration
 
 What a well-formed prompt includes, by task type:
@@ -117,7 +137,7 @@ What a well-formed prompt includes, by task type:
 | Bugfix     | symptom + repro, root-cause instruction, failing test, targeted test command      |
 | Feature/UI | spec or screenshot, reference patterns, verification (compare renders / lint)     |
 | Refactor   | scope bound to one module, behavior-preservation requirement, plan-then-implement |
-| Research   | question, evidence requirements (logs, timings), hypotheses, "do not implement yet" |
+| Research   | question, evidence requirements (logs, timings), hypotheses, "do not implement yet" — a goal plus evidence rules, not a step-by-step checklist |
 | Ops        | failure log, target script/config, fix + rollback plan, dry-run when available    |
 | Docs       | target files, source of truth (existing scripts), "confirm commands exist"        |
 
