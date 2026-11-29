@@ -62,7 +62,7 @@ Skills for text transformation and post-editing of AI-generated content.
 
 ### Development
 
-Skills for task prioritization, code and architecture review, specification-driven development, and writing secure, idiomatic, production-ready Go applications.
+Skills for task prioritization, code and architecture review, release notes preparation, specification-driven development, and writing secure, idiomatic, production-ready Go applications.
 
 | Skill | Description |
 | ----- | ----------- |
@@ -70,6 +70,7 @@ Skills for task prioritization, code and architecture review, specification-driv
 | [**code-review**](development/code-review/README.md) | Comprehensive code review for evaluating code changes — identifies bugs, logic errors, security issues, structural problems, performance concerns, and unintended behavior changes. |
 | [**performance-review**](development/performance-review/README.md) | Performance-focused code review of changes or explicit scopes — detects N+1 queries, chatty I/O, blocking calls, quadratic complexity, leaks, lock contention, and retry storms; ties each finding to its workload condition and the measurement that confirms it. |
 | [**architecture-review**](development/architecture-review/README.md) | Evidence-based architecture review of whole projects, subsystems, or changes — reconstructs the real structure from code, then evaluates layering, dependency direction, boundaries, coupling, resilience, observability, security-by-design, and ADR governance. |
+| [**release-notes**](development/release-notes/README.md) | Update `CHANGELOG.md` for a new release and derive publishable GitHub release notes from it — mining commits, pull requests, actual diffs, and first-party dependency repositories as evidence. |
 
 #### Secure Go
 
