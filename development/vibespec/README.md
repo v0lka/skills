@@ -11,7 +11,7 @@ All artifacts are plain Markdown files in a `specs/` directory. No wiki engine, 
 The skillset splits on **how often a skill runs**:
 
 - **Lifecycle** — runs once per scope, with a defined start and a defined end. `vibespec-init` runs once per project, `vibespec-explore` once per task whose requirements are unclear.
-- **Continuous** — has no stage of its own: a trigger fires, the skill runs, the trigger fires again later. `vibespec-consult` and `vibespec-update` sit inside every development loop; `vibespec-create` and `vibespec-check` are on-demand and can be invoked at any point during development.
+- **Continuous** — has no stage of its own: a trigger fires, the skill runs, the trigger fires again later. `vibespec-consult` and `vibespec-update` sit inside every development loop; `vibespec-create`, `vibespec-check`, and `vibespec-compact` are on-demand and can be invoked at any point during development.
 
 ```
   Lifecycle skills (once per scope)     Continuous skills (repeatedly, at any point)
@@ -20,9 +20,10 @@ The skillset splits on **how often a skill runs**:
   vibespec-explore  (task)              vibespec-update   after a code change
                                         vibespec-create   when a document is missing
                                         vibespec-check    when drift is suspected
+                                        vibespec-compact  when specs grow too heavy
 ```
 
-`vibespec-explore` is the on-ramp for work whose requirements are not yet clear; every other skill assumes the change is already known. Writing and checking documents are not stages of their own — that is why `vibespec-create` and `vibespec-check` belong with the continuous skills, next to `vibespec-update`.
+`vibespec-explore` is the on-ramp for work whose requirements are not yet clear; every other skill assumes the change is already known. Writing, checking, and compacting documents are not stages of their own — that is why `vibespec-create`, `vibespec-check`, and `vibespec-compact` belong with the continuous skills, next to `vibespec-update`.
 
 | Skill              | Group                             | Purpose                                                                                              |
 | ------------------ | --------------------------------- | ---------------------------------------------------------------------------------------------------- |
@@ -32,6 +33,7 @@ The skillset splits on **how often a skill runs**:
 | `vibespec-update`  | Continuous — after changes        | Update existing specs after code changes that alter documented behavior, interfaces, or invariants. Preserves format, maintains cross-reference integrity, and respects ADR immutability. |
 | `vibespec-create`  | Continuous — on demand            | Create a single new spec document (domain, contract, architecture, or ADR) following templates and naming conventions. Ensures correct format, placement, cross-references, and INDEX.md registration. |
 | `vibespec-check`   | Continuous — on demand            | Detect discrepancies between specs and actual code. Categorizes drift, asks the user to resolve each finding, and routes the fixes to `vibespec-update`. |
+| `vibespec-compact` | Continuous — on demand            | Compress bloated specs by migrating enforceable claims into automated checks — tests, architectural/import tests, type or schema definitions, structural scripts — and shrinking the remaining prose to intent plus a pointer. Never edits `specs/` directly: every spec change is routed through `vibespec-update`. |
 
 ## Spec system structure
 
@@ -215,6 +217,7 @@ Each skill owns specific files and respects boundaries:
 | `vibespec-update`  | —                                                                                                    | Any existing spec; `INDEX.md` when files are added, renamed, or removed                              |
 | `vibespec-create`  | One new spec file of any type                                                                        | `INDEX.md` (navigation table + directory listing)                                                    |
 | `vibespec-check`   | —                                                                                                    | — (read-only on spec content; routes fixes to `vibespec-update` and ADR renumbering follows the `vibespec-create` protocol) |
+| `vibespec-compact` | Enforcement artifacts in the host project's code (tests, architectural/import tests, type or schema definitions, structural scripts); never files under `specs/` | — (never edits `specs/`; every spec edit is routed through `vibespec-update`)                        |
 
 When one change touches several specs, `vibespec-update` applies them in dependency order: contracts → domain details → domain READMEs → architecture → INDEX.md.
 
@@ -228,6 +231,10 @@ vibespec-explore ──► vibespec-consult ──► [implementation] ──►
    ▲                                                                                   │
    └───────────────────────────────────────────────────────────────────────────────────┘
                      drift, or new work, re-enters the loop
+
+vibespec-compact ◄── a clean vibespec-check, but the specs are still heavy: enforcement
+                     artifacts are created in the host project's code; every spec edit
+                     is applied through vibespec-update
 
 vibespec-create ◄── a document is missing: UNDOCUMENTED area, new domain or contract,
                     or a decision passing the ADR bar (registers itself in INDEX.md)
@@ -243,6 +250,7 @@ The typical invocation patterns:
 - **Daily work, spec-first**: `vibespec-consult -> vibespec-update / vibespec-create -> implement -> vibespec-check`
 - **New component**: `vibespec-consult -> implement -> vibespec-create + vibespec-update`
 - **Maintenance**: `vibespec-check -> vibespec-update` (spec fixes) or `vibespec-check -> vibespec-create` (uncovered areas)
+- **Economy maintenance**: `vibespec-compact -> vibespec-update` (specs are true but heavy — enforceable claims migrate into automated checks in the host code, approved deletions and compressed replacements apply through update)
 - **Decision passing the ADR bar**: `vibespec-create` (ADR type)
 
 ## Bundled resources
@@ -255,6 +263,8 @@ The typical invocation patterns:
 | `vibespec-explore/references/roadmap-format.md`  | Full roadmap template (What / How / Where / Spec footprint / Acceptance criteria) with guidance on acceptance criteria and the Spec footprint |
 | `vibespec-explore/references/entry-points.md`    | How to handle common entry points — vague idea, specific problem, stuck implementation, options comparison — with spec-aware variants |
 | `vibespec-explore/references/example-session.md` | A full spec-aware session: explore → plan (with Spec footprint) → implement (with spec sync)         |
+| `vibespec-compact/references/enforcement-examples.md` | Worked before/after migration examples per document type — statement → category → artifact kind → the compressed replacement line; includes the protected-navigation counter-example, the ADR immunity case, and the spec system's own format rules as structural-script candidates |
+| `vibespec-compact/references/ablation-protocol.md` | Full A/B/C empirical evaluation of a still-contested deletion — pre-registration, isolated runs, transcript verification, blind judging, decision rule fixed in advance |
 
 ## Compatibility
 

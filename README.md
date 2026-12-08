@@ -90,6 +90,7 @@ Skills that implement a Specification-Driven Development workflow — from boots
 | [**vibespec-update**](development/vibespec/vibespec-update/SKILL.md)   | Update existing specification documents after code changes that alter documented behavior, interfaces, or invariants.             |
 | [**vibespec-create**](development/vibespec/vibespec-create/SKILL.md)   | Create a new specification document following the project's spec system templates and conventions.                                |
 | [**vibespec-check**](development/vibespec/vibespec-check/SKILL.md)     | Detect discrepancies between project specifications and actual code, interactively resolving each finding with the user.          |
+| [**vibespec-compact**](development/vibespec/vibespec-compact/SKILL.md) | Compress bloated project specifications by migrating enforceable claims into automated checks and shrinking the remaining prose to intent plus a pointer; routes all spec edits through vibespec-update. |
 
 #### Idiomatic Go
 
