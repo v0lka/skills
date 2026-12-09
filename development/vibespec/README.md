@@ -11,7 +11,7 @@ All artifacts are plain Markdown files in a `specs/` directory. No wiki engine, 
 The skillset splits on **how often a skill runs**:
 
 - **Lifecycle** — runs once per scope, with a defined start and a defined end. `vibespec-init` runs once per project, `vibespec-explore` once per task whose requirements are unclear.
-- **Continuous** — has no stage of its own: a trigger fires, the skill runs, the trigger fires again later. `vibespec-consult` and `vibespec-update` sit inside every development loop; `vibespec-create`, `vibespec-check`, and `vibespec-compact` are on-demand and can be invoked at any point during development.
+- **Continuous** — has no stage of its own: a trigger fires, the skill runs, the trigger fires again later. `vibespec-consult` and `vibespec-update` are reusable steps in the development loop, which `vibespec-explore` orchestrates for its own roadmap; `vibespec-create`, `vibespec-check`, and `vibespec-compact` are on-demand and can be invoked at any point during development.
 
 ```
   Lifecycle skills (once per scope)     Continuous skills (repeatedly, at any point)
@@ -86,16 +86,16 @@ Run once on an existing codebase that has no spec system. The agent:
 ### Phase 2 — Work whose requirements are unclear (`vibespec-explore`)
 
 ```
-vibespec-explore  ->  [approved roadmap]  ->  vibespec-consult -> implement -> vibespec-update
+vibespec-explore: explore -> plan -> [user approval] -> implement and sync specs
 ```
 
 Use `vibespec-explore` at the start of any task whose requirements are not yet clear. It runs three modes:
 
 1. **Explore** — a thinking partner that starts from `specs/`, not the codebase. Read-only: it reads specs and code, notes drift, and never writes code or edits specs. Areas no spec covers are flagged `UNDOCUMENTED`.
 2. **Plan** — produces a roadmap whose tasks each carry a **Spec footprint** (the spec work they own) plus an **Invariants & Constraints** section cited from the specs. The roadmap is presented for approval and is a hard gate: no implementation before approval.
-3. **Implementation** — executes the approved roadmap task by task, running `vibespec-consult` → change → sync specs (`vibespec-update` / `vibespec-create`) per each task's Spec footprint.
+3. **Implementation** — executes the approved roadmap task by task. It follows the `vibespec-consult` procedure to review the specs named in each task's **Spec footprint**, implements and verifies the change, then delegates spec edits to `vibespec-update` or `vibespec-create` as needed. A footprint of `none` calls for a quick check that nothing documented was affected.
 
-The skill reads specs and delegates every spec edit to `vibespec-update` or `vibespec-create`. Without a `specs/` directory it degenerates to plain code exploration rather than inventing a spec system.
+Invoke only `vibespec-explore` for this workflow. There is no separate `vibespec-consult` run before implementation or `vibespec-update` run after the roadmap is complete: consultation and spec sync are already part of task execution. Without a `specs/` directory, the skill falls back to plain code exploration rather than inventing a spec system.
 
 ### Phase 3 — Daily development (two orderings of one loop)
 
@@ -146,7 +146,7 @@ Here specs are written ahead of the code they describe, so until implementation 
 | Strong fit        | Exploratory work, small fixes, refactors    | Contracts, multi-component changes, parallel work |
 | Cost              | Drift grows between the change and the sync | A wrong spec surfaces late, at verification       |
 
-A spec-first task is a code-first task with two steps swapped, so `vibespec-explore` covers both: its roadmap already gives every task a **Spec footprint**, and spec-first discharges that footprint before the implementation step instead of after it.
+`vibespec-explore` uses the code-first order when executing its roadmap: it uses the **Spec footprint** to consult before the code change and sync specs afterward. Use the spec-first loop above when the specs must be written before implementation.
 
 Under either alternative the on-demand skills stay on-demand: `vibespec-create` whenever a document is missing, `vibespec-check` as periodic maintenance (Phase 4). What changes is only which resolution is the sensible first answer — `trust code` after a code-first change, `trust spec` after a spec-first one.
 
@@ -225,12 +225,11 @@ When one change touches several specs, `vibespec-update` applies them in depende
 
 ```
 vibespec-init (once per project)
-      │
-      ▼
-vibespec-explore ──► vibespec-consult ──► [implementation] ──► vibespec-update ──► vibespec-check
-   ▲                                                                                   │
-   └───────────────────────────────────────────────────────────────────────────────────┘
-                     drift, or new work, re-enters the loop
+
+Unclear task: vibespec-explore (explore -> plan -> approval -> execute)
+    Per task inside execution: consult -> implement -> update/create as needed
+Known change: vibespec-consult -> [implementation] -> vibespec-update
+Possible drift after either route: vibespec-check
 
 vibespec-compact ◄── a clean vibespec-check, but the specs are still heavy: enforcement
                      artifacts are created in the host project's code; every spec edit
@@ -240,12 +239,12 @@ vibespec-create ◄── a document is missing: UNDOCUMENTED area, new domain o
                     or a decision passing the ADR bar (registers itself in INDEX.md)
 ```
 
-The diagram draws the code-first ordering. In the spec-first alternative (Phase 3) the two middle arrows swap: `vibespec-consult` is followed by the spec write (`vibespec-update` / `vibespec-create`), then by implementation, and `vibespec-check` closes the loop.
+The diagram shows the code-first order. For a known change using the spec-first alternative (Phase 3), `vibespec-consult` is followed by the spec write (`vibespec-update` / `vibespec-create`), then by implementation and `vibespec-check`.
 
 The typical invocation patterns:
 
 - **New project**: `vibespec-init` (once)
-- **Unclear task**: `vibespec-explore -> vibespec-consult -> implement -> vibespec-update`
+- **Unclear task**: `vibespec-explore` (includes per-task consultation and spec sync)
 - **Daily work, code-first**: `vibespec-consult -> implement -> vibespec-update`
 - **Daily work, spec-first**: `vibespec-consult -> vibespec-update / vibespec-create -> implement -> vibespec-check`
 - **New component**: `vibespec-consult -> implement -> vibespec-create + vibespec-update`
